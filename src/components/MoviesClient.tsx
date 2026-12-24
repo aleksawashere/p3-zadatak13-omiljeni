@@ -15,6 +15,7 @@ export default function MoviesClient({ genres, user }: Props) {
     const [movies, setMovies] = useState<MovieDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [reload, setReload] = useState(0);
+    const [message, setMessage] = useState("");
 
     useEffect(() => {
         const loadMovies = async () => {
@@ -35,7 +36,15 @@ export default function MoviesClient({ genres, user }: Props) {
         setReload(reload + 1);
     };
 
-    // ZAHTEV 8: funkcija addFavorite
+    const addFavorite = async (id: string) => {
+        const res = await fetch(`/api/movies/${id}/favorite`, { method: "POST" });
+        if (!res.ok) {
+            const data = await res.json();
+            setMessage(data.error);
+            return;
+        }
+        setMessage("Film je dodat u omiljene.");
+    };
 
     const deleteMovie = async (id: string) => {
         await fetch(`/api/movies/${id}`, { method: "DELETE" });
@@ -51,6 +60,7 @@ export default function MoviesClient({ genres, user }: Props) {
                     <Link href="/login" className="text-indigo-600">Prijavite se</Link> da biste dodali film.
                 </p>
             )}
+            {message && <p className="mb-4 text-sm">{message}</p>}
             {loading ? (
                 <p>Učitavanje...</p>
             ) : movies.length === 0 ? (
@@ -67,6 +77,7 @@ export default function MoviesClient({ genres, user }: Props) {
                             onToggle={() => toggleWatched(m)}
                             canDelete={user !== null && m.userId === user.id}
                             onDelete={() => deleteMovie(m.id)}
+                            onFavorite={user ? () => addFavorite(m.id) : undefined}
                         />
                     ))}
                 </div>

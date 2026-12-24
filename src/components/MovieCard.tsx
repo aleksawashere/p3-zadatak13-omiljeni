@@ -1,4 +1,3 @@
-// ZAHTEV 8: opcioni prop onFavorite i dugme „U omiljene”
 type Props = {
     title: string;
     year: number;
@@ -7,9 +6,10 @@ type Props = {
     onToggle: () => void;
     canDelete: boolean;
     onDelete: () => void;
+    onFavorite?: () => void;
 };
 
-export default function MovieCard({ title, year, genre, watched, onToggle, canDelete, onDelete }: Props) {
+export default function MovieCard({ title, year, genre, watched, onToggle, canDelete, onDelete, onFavorite }: Props) {
     return (
         <div className="rounded-lg border p-4 shadow-sm">
             <h2 className="text-lg font-semibold">{title}</h2>
@@ -19,6 +19,11 @@ export default function MovieCard({ title, year, genre, watched, onToggle, canDe
                 <button onClick={onToggle} className="rounded border px-2 py-1 text-sm">
                     {watched ? "Vrati na listu" : "Odgledano"}
                 </button>
+                {onFavorite && (
+                    <button onClick={onFavorite} className="rounded border px-2 py-1 text-sm">
+                        U omiljene
+                    </button>
+                )}
                 {canDelete && (
                     <button onClick={onDelete} className="rounded border border-red-300 px-2 py-1 text-sm text-red-700">
                         Obriši
