@@ -28,4 +28,8 @@ export const movies = pgTable("movies", {
 });
 
 
-// ZAHTEV 4: tabela favorites
+// favorites: tabela za zahtev 4
+export const favorites = pgTable("favorites", {
+    id: uuid().primaryKey().defaultRandom(),
+    // ZAHTEV 4: kolone userId, movieId i createdAt
+});

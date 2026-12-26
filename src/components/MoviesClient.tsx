@@ -15,6 +15,7 @@ export default function MoviesClient({ genres, user }: Props) {
     const [movies, setMovies] = useState<MovieDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [reload, setReload] = useState(0);
+    const [message, setMessage] = useState("");
 
     useEffect(() => {
         const loadMovies = async () => {
@@ -35,7 +36,10 @@ export default function MoviesClient({ genres, user }: Props) {
         setReload(reload + 1);
     };
 
-    // ZAHTEV 8: funkcija addFavorite
+    const addFavorite = async (id: string) => {
+        // ZAHTEV 8: dodati film u omiljene, pa u message upisati poruku o uspehu ili grešku iz odgovora
+
+    };
 
     const deleteMovie = async (id: string) => {
         await fetch(`/api/movies/${id}`, { method: "DELETE" });
@@ -51,6 +55,7 @@ export default function MoviesClient({ genres, user }: Props) {
                     <Link href="/login" className="text-indigo-600">Prijavite se</Link> da biste dodali film.
                 </p>
             )}
+            {message && <p className="mb-4 text-sm">{message}</p>}
             {loading ? (
                 <p>Učitavanje...</p>
             ) : movies.length === 0 ? (
@@ -67,6 +72,7 @@ export default function MoviesClient({ genres, user }: Props) {
                             onToggle={() => toggleWatched(m)}
                             canDelete={user !== null && m.userId === user.id}
                             onDelete={() => deleteMovie(m.id)}
+                            // ZAHTEV 8: proslediti addFavorite, samo ako je korisnik prijavljen
                         />
                     ))}
                 </div>
