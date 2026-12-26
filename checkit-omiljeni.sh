@@ -31,14 +31,14 @@ def next_js():
     st, d = zahtev("GET", "/api/favorites", k=a); d = d if isinstance(d, list) else []
     ok(7, 1, st == 200 and [i.get("title") for i in d] == ["Kum", "Matrix"] and all(x in d[0] for x in ("id", "title", "year")), "GET /api/favorites: samo moji filmovi, po naslovu, sa id, title, year")
     c = "src/components/FavoritesClient.tsx"; t = citaj(c)
-    ok(7, 1, klijentska(c, "useEffect", "useState", r"/api/favorites"), "FavoritesClient: useEffect, useState i /api/favorites")
+    ok(7, 1, klijentska(c, "useEffect", "useState", r"fetch\(\s*[\"'`]/api/favorites"), "FavoritesClient: useEffect, useState i /api/favorites")
     ok(7, .5, "Nema omiljenih filmova." in t, "tekst Nema omiljenih filmova.")
     o = zahtev("DELETE", f(M1)); ok(6, 1, o[0] == 401 and greska(o, "Niste prijavljeni"), "DELETE: 401 bez prijave")
     o = zahtev("DELETE", f(M1), k=a); ok(6, 1, o[0] == 200 and isinstance(o[1], dict) and o[1].get("id") == M1 and br() == "1", "DELETE: 200, { id } i brisanje iz baze")
     o = zahtev("DELETE", f(M1), k=a); ok(6, 1, o[0] == 404 and greska(o, "Film nije u omiljenim"), "DELETE: 404 kada film nije u omiljenim")
-    ok(8, 1, "Ukloni" in t and "DELETE" in t, "FavoritesClient: dugme Ukloni šalje DELETE")
+    ok(8, 1, "Ukloni" in t and re.search(r"method:\s*[\"']DELETE", t), "FavoritesClient: dugme Ukloni šalje DELETE")
     m = citaj("src/components/MovieCard.tsx"); ok(8, 1, re.search(r"onFavorite\??\s*:", m) and "U omiljene" in m, "MovieCard: prop onFavorite i dugme U omiljene")
-    m = citaj("src/components/MoviesClient.tsx"); ok(8, 1, "addFavorite" in m and "/favorite" in m and "onFavorite" in m, "MoviesClient: funkcija addFavorite")
+    m = citaj("src/components/MoviesClient.tsx"); ok(8, 1, re.search(r"onFavorite\s*=", m) and "/favorite" in m, "MoviesClient: funkcija addFavorite")
 
 URL = f"http://localhost:{PORT}"
 APP, DB, IMG = f"{U}-app", f"{U}-baza", f"{U}-web"
@@ -105,7 +105,7 @@ ok(2, .25, "env/web.env" in sirovo and "env/database.env" in sirovo and "env_fil
 mr = [k for k, v in c.get("networks", {}).items() if (v or {}).get("name") == f"{U}-mreza"]
 ok(2, .5, bool(mr) and re.search(rf"name:\s*[\"']?{U}-mreza", sirovo) and all(mr[0] in (x.get("networks") or {}) for x in (w, b)), f"mreža sa eksplicitnim imenom {U}-mreza na oba servisa")
 mw, mb = meta(w), meta(b)
-ok(2, .25, mw.get("/app", {}).get("type") == "bind" and "/app/node_modules" in mw and "/app/.next" in mw, "volumeni servisa web")
+ok(2, .25, c.get("name") == f"{U}-{APLIKACIJA}" and mw.get("/app", {}).get("type") == "bind" and "/app/node_modules" in mw and "/app/.next" in mw, "volumeni servisa web")
 ok(2, .25, mb.get("/var/lib/postgresql/data", {}).get("source") == f"{U}-pgdata", f"volumen {U}-pgdata")
 z = (w.get("depends_on") or {}).get("database") or {}
 ok(2, .5, "pg_isready" in " ".join(map(str, (b.get("healthcheck") or {}).get("test") or [])) and z.get("condition") == "service_healthy", "provera baze i čekanje da baza bude zdrava")

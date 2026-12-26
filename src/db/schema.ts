@@ -28,9 +28,10 @@ export const movies = pgTable("movies", {
 });
 
 
-// omiljeni filmovi – koji korisnik je dodao koji film
+// favorites: tabela za zahtev 4
 export const favorites = pgTable("favorites", {
     id: uuid().primaryKey().defaultRandom(),
+    // ZAHTEV 4: kolone userId, movieId i createdAt
     userId: uuid("user_id").references(() => users.id).notNull(),
     movieId: uuid("movie_id").references(() => movies.id).notNull(),
     createdAt: timestamp("created_at").defaultNow(),

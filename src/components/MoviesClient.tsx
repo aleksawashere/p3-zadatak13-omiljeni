@@ -37,7 +37,9 @@ export default function MoviesClient({ genres, user }: Props) {
     };
 
     const addFavorite = async (id: string) => {
+        // ZAHTEV 8: dodati film u omiljene, pa u message upisati poruku o uspehu ili grešku iz odgovora
         const res = await fetch(`/api/movies/${id}/favorite`, { method: "POST" });
+
         if (!res.ok) {
             const data = await res.json();
             setMessage(data.error);
@@ -77,6 +79,7 @@ export default function MoviesClient({ genres, user }: Props) {
                             onToggle={() => toggleWatched(m)}
                             canDelete={user !== null && m.userId === user.id}
                             onDelete={() => deleteMovie(m.id)}
+                            // ZAHTEV 8: proslediti addFavorite, samo ako je korisnik prijavljen
                             onFavorite={user ? () => addFavorite(m.id) : undefined}
                         />
                     ))}
